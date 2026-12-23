@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Plate — Rescue good food, save money</title>
+<style>
+  :root{
+    --bg:#f5f7f1;
+    --card:#ffffff;
+    --ink:#0f231a;
+    --muted:#6b7d72;
+    --green:#157a4a;
+    --green-dark:#0d5232;
+    --green-soft:#e6f3ea;
+    --amber:#f2a516;
+    --amber-soft:#fff3dc;
+    --line:#e3e8df;
+    --red:#c0392b;
+    --shadow:0 10px 28px rgba(15,35,26,.10);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;border:0}
+  input,select,textarea{font-family:inherit;font-size:15px}
+  .hidden{display:none !important}
+  .store-warn{
+    position:sticky;top:0;z-index:200;background:#fdecea;color:#8c2a1e;border-bottom:1px solid #f3c3bc;
+    padding:9px 14px;font-size:12.5px;font-weight:600;text-align:center;line-height:1.45;
+  }
+  .accounts-info{font-size:11.5px;color:var(--muted);text-align:center;margin:10px 0 0;line-height:1.6}
+  .accounts-info b{color:var(--green-dark)}
+  .backup-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .backup-row .btn{width:auto;flex:1;padding:11px 12px;font-size:13px}
+  a{color:var(--green)}
+
+  /* ---------- AUTH ---------- */
+  .auth-wrap{
+    min-height:100vh;display:grid;place-items:center;padding:20px;
+    background:
+      radial-gradient(1000px 500px at 10% -10%, #cdebd8 0%, transparent 60%),
+      radial-gradient(800px 400px at 110% 10%, #ffe6b8 0%, transparent 55%),
+      var(--bg);
+  }
+  .auth-card{
+    width:100%;max-width:430px;background:var(--card);border-radius:22px;
+    box-shadow:var(--shadow);overflow:hidden;border:1px solid var(--line);
+  }
+  .auth-top{
+    background:linear-gradient(135deg,var(--green-dark),var(--green));
+    color:#fff;padding:22px 22px 18px;text-align:center;
+  }
+  .brand{display:flex;align-items:center;justify-content:center;gap:10px}
+  .logo{
+    width:44px;height:44px;border-radius:13px;background:var(--amber);color:#3a2600;
+    display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.5px;
+  }
+  .brand h1{font-size:22px;margin:0;letter-spacing:.3px}
+  .auth-top p{margin:8px 0 0;font-size:13px;opacity:.9}
+  .auth-body{padding:20px}
+  .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--green-soft);padding:5px;border-radius:12px;margin-bottom:16px}
+  .role-tabs button{
+    padding:10px;border-radius:9px;background:transparent;color:var(--green-dark);
+    font-weight:600;font-size:14px;
+  }
+  .role-tabs button.active{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
+  .field input,.field select,.field textarea{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;
+    background:#fbfcfa;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--green);box-shadow:0 0 0 3px rgba(21,122,74,.12);background:#fff;
+  }
+  .btn{
+    width:100%;padding:13px;border-radius:12px;background:var(--green);color:#fff;
+    font-weight:700;font-size:15px;transition:background .15s, transform .05s;
+  }
+  .btn:hover{background:var(--green-dark)}
+  .btn:active{transform:scale(.995)}
+  .btn.amber{background:var(--amber);color:#3a2600}
+  .btn.amber:hover{background:#dfa013}
+  .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)}
+  .btn.ghost:hover{background:var(--green-soft)}
+  .switch-line{text-align:center;font-size:13.5px;color:var(--muted);margin-top:14px}
+  .switch-line button{background:none;color:var(--green);font-weight:700;font-size:13.5px}
+  .err{color:var(--red);font-size:13px;margin:8px 0 0;min-height:17px}
+  .err:not(:empty){
+    background:#fdecea;border:1px solid #f3c3bc;padding:9px 11px;border-radius:10px;
+    margin:8px 0 10px;font-weight:600;line-height:1.4;
+  }
+  .fineprint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+
+  /* ---------- APP SHELL ---------- */
+  header.top{
+    position:sticky;top:0;z-index:40;background:linear-gradient(135deg,var(--green-dark),var(--green));
+    color:#fff;padding:12px 16px;box-shadow:0 4px 16px rgba(13,82,50,.22);
+  }
+  .top-row{display:flex;align-items:center;gap:10px;max-width:1080px;margin:0 auto}
+  .top-row .logo{width:38px;height:38px;font-size:15px;border-radius:11px;flex:none}
+  .brandtext{min-width:0;flex:1}
+  .top-row h1{font-size:18px;margin:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-row .tag{font-size:11px;opacity:.85;display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-sub{display:flex;align-items:center;gap:8px;max-width:1080px;margin:0 auto;padding-top:9px}
+  .user-chip{
+    display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+    padding:6px 10px;border-radius:999px;font-size:12.5px;white-space:nowrap;min-width:0;
+  }
+  .user-chip .sep{opacity:.6}
+  .user-chip b{font-weight:700}
+  .cart-btn{
+    position:relative;margin-left:auto;flex:none;background:var(--amber);color:#3a2600;border-radius:12px;
+    padding:9px 13px;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;
+  }
+  .cart-btn .badge{
+    background:#3a2600;color:var(--amber);border-radius:999px;font-size:11px;
+    min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px;
+  }
+  .logout{
+    background:rgba(255,255,255,.14);color:#fff;border-radius:10px;padding:6px 11px;font-size:12.5px;font-weight:600;flex:none;
+  }
+  nav.tabs{max-width:1080px;margin:0 auto;display:flex;gap:6px;padding:10px 0 0;overflow:auto}
+  nav.tabs button{
+    background:rgba(255,255,255,.12);color:#fff;padding:8px 14px;border-radius:999px;
+    font-size:13px;font-weight:600;white-space:nowrap;
+  }
+  nav.tabs button.active{background:#fff;color:var(--green-dark)}
+
+  main{max-width:1080px;margin:0 auto;padding:16px 16px 90px}
+  .hero{
+    background:linear-gradient(120deg,#0d5232,#1d8f57);color:#fff;border-radius:var(--radius);
+    padding:18px;margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  }
+  .hero h2{margin:0 0 6px;font-size:19px}
+  .hero p{margin:0;font-size:13px;opacity:.9;line-height:1.5}
+  .hero .stat{
+    margin-left:auto;background:rgba(255,255,255,.15);border-radius:12px;padding:10px 14px;text-align:center;
+  }
+  .hero .stat b{display:block;font-size:19px;color:var(--amber)}
+  .hero .stat span{font-size:11px;opacity:.9}
+
+  .searchbar{display:flex;gap:8px;margin-bottom:14px}
+  .searchbar input{
+    flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none;
+  }
+  .searchbar input:focus{border-color:var(--green)}
+
+  .section-title{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px}
+  .section-title h3{margin:0;font-size:16px}
+  .section-title span{font-size:12.5px;color:var(--muted)}
+
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .shop{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;box-shadow:0 2px 10px rgba(15,35,26,.05);
+  }
+  .shop-head{display:flex;gap:12px;padding:14px 14px 10px;align-items:flex-start}
+  .shop-emoji{
+    width:46px;height:46px;border-radius:12px;background:var(--green-soft);color:var(--green-dark);
+    display:grid;place-items:center;font-size:15px;font-weight:800;letter-spacing:.5px;flex:none;
+  }
+  .shop-head h4{margin:0;font-size:15.5px}
+  .shop-meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+  .rating{
+    margin-left:auto;background:var(--green-soft);color:var(--green-dark);font-weight:700;
+    font-size:12px;padding:4px 8px;border-radius:8px;flex:none;
+  }
+  .shop-phone{
+    display:flex;align-items:center;gap:7px;font-size:12px;color:var(--green-dark);
+    background:var(--green-soft);margin:0 14px 10px;padding:7px 10px;border-radius:9px;font-weight:600;
+  }
+  .shop-phone svg,.ic{flex:none;vertical-align:-2px}
+  .shop-emoji.photo{padding:0;overflow:hidden;background:#eef3ec}
+  .shop-emoji.photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .item-thumb{
+    width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;background:#eef3ec;
+    border:1px solid var(--line);
+  }
+  .item-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .photo-prev{
+    width:74px;height:74px;border-radius:12px;object-fit:cover;border:1px solid var(--line);
+    background:#eef3ec;flex:none;
+  }
+  .photo-prev.empty{display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center;padding:4px}
+  .photo-actions{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .photo-pick{
+    display:inline-block;background:var(--green-soft);color:var(--green-dark);border:1.5px solid #bfe0cb;
+    padding:8px 12px;border-radius:9px;font-weight:700;font-size:12.5px;text-align:center;cursor:pointer;
+  }
+  .photo-pick input{display:none}
+  .photo-clear{background:#fdecea;color:#a5301f;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:700}
+  .photo-hint{font-size:11px;color:var(--muted);line-height:1.4}
+  .items{border-top:1px dashed var(--line);padding:6px 14px 12px}
+  .item{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f4ee}
+  .item:last-child{border-bottom:0}
+  .vegdot{
+    width:12px;height:12px;border:2px solid #2e9e4f;border-radius:3px;display:grid;place-items:center;flex:none;
+    align-self:flex-start;margin-top:4px;
+  }
+  .vegdot i{width:5px;height:5px;border-radius:50%;background:#2e9e4f;display:block}
+  .vegdot.nonveg{border-color:#b8352b}
+  .vegdot.nonveg i{background:#b8352b}
+  .item-info{flex:1;min-width:0}
+  .item-info b{font-size:13.5px;font-weight:600;display:block;line-height:1.3}
+  .item-info small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .price{font-size:13.5px;font-weight:700;white-space:nowrap}
+  .price s{color:#9aa8a0;font-weight:400;font-size:11.5px;margin-right:4px}
+  .add{
+    background:var(--green-soft);color:var(--green-dark);border:1.5px solid #bfe0cb;
+    padding:6px 12px;border-radius:9px;font-weight:700;font-size:12.5px;flex:none;
+  }
+  .add:hover{background:#d5ecdd}
+  .add[disabled]{opacity:.55;cursor:not-allowed}
+  .stepper{display:flex;align-items:center;gap:0;border:1.5px solid #bfe0cb;border-radius:9px;overflow:hidden;flex:none}
+  .stepper button{background:var(--green);color:#fff;width:28px;height:30px;font-size:16px;font-weight:700;line-height:1}
+  .stepper span{min-width:26px;text-align:center;font-size:13px;font-weight:700;color:var(--green-dark)}
+
+  /* ---------- CART DRAWER ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(9,20,14,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;z-index:70;right:0;top:0;bottom:0;width:min(400px,100%);background:#fff;
+    transform:translateX(102%);transition:transform .25s ease;display:flex;flex-direction:column;
+  }
+  .drawer.show{transform:translateX(0)}
+  .drawer-head{padding:16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .drawer-head h3{margin:0;font-size:16px}
+  .close-x{margin-left:auto;background:#f1f4ee;width:32px;height:32px;border-radius:9px;font-size:16px;color:var(--ink)}
+  .drawer-body{flex:1;overflow:auto;padding:14px 16px}
+  .cart-shop{font-size:12px;font-weight:700;color:var(--green-dark);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+  .cart-line{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f1f4ee}
+  .cart-line .ci{flex:1;min-width:0}
+  .cart-line .ci b{display:block;font-size:13px;font-weight:600}
+  .cart-line .ci small{color:var(--muted);font-size:11.5px}
+  .drawer-foot{border-top:1px solid var(--line);padding:14px 16px;background:#fbfcfa}
+  .sum{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--muted)}
+  .sum.total{font-size:16px;font-weight:800;color:var(--ink);margin:8px 0 12px}
+  .sum.save{color:var(--green);font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:13.5px;line-height:1.6}
+
+  /* ---------- MODAL ---------- */
+  .modal{
+    position:fixed;z-index:80;inset:0;display:grid;place-items:center;padding:16px;
+    background:rgba(9,20,14,.5);opacity:0;pointer-events:none;transition:opacity .18s;
+  }
+  .modal.show{opacity:1;pointer-events:auto}
+  .modal-card{
+    width:100%;max-width:430px;background:#fff;border-radius:18px;max-height:92vh;overflow:auto;
+    transform:translateY(8px);transition:transform .18s;
+  }
+  .modal.show .modal-card{transform:translateY(0)}
+  .modal-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+  .modal-head h3{margin:0;font-size:16px}
+  .modal-body{padding:16px 18px}
+  .modal-body .field{margin-bottom:12px}
+  .pay-opts{display:grid;gap:8px}
+  .pay-opt{
+    display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:11px;
+    padding:11px 12px;font-size:14px;cursor:pointer;
+  }
+  .pay-opt input{width:auto}
+  .pay-opt.sel{border-color:var(--green);background:var(--green-soft)}
+
+  /* orders */
+  .order-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .order-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .order-top b{font-size:14px}
+  .pill{background:var(--green-soft);color:var(--green-dark);font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px}
+  .order-items{font-size:12.5px;color:var(--muted);line-height:1.7}
+  .order-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px}
+  .order-foot b{font-size:15px}
+
+  .owner-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .owner-card h4{margin:0 0 4px;font-size:16px}
+  .owner-card .muted{color:var(--muted);font-size:12.5px}
+  .stock-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1f4ee;font-size:13.5px}
+  .stock-row:last-child{border-bottom:0}
+  .switch{margin-left:auto;position:relative;width:42px;height:24px;flex:none}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .check-line{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:2px 0 4px;color:var(--ink)}
+  .check-line input{width:auto}
+  .mini-btns{display:flex;gap:6px;margin-left:auto;flex:none}
+  .mini-btns button{background:var(--green-soft);color:var(--green-dark);border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700}
+  .mini-btns button.danger{background:#fdecea;color:#a5301f}
+  .stock-row b{font-weight:600}
+  .switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:2}
+  .switch .slider{position:absolute;inset:0;background:#d7ded6;border-radius:999px;transition:background .15s}
+  .switch .slider:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch input:checked + .slider{background:var(--green)}
+  .switch input:checked + .slider:before{left:21px}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:120;
+    background:var(--ink);color:#fff;padding:11px 16px;border-radius:11px;font-size:13px;
+    opacity:0;transition:all .22s;pointer-events:none;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* success */
+  .success{text-align:center;padding:8px 4px 4px}
+  .tick{
+    width:64px;height:64px;border-radius:50%;background:var(--green-soft);color:var(--green);
+    display:grid;place-items:center;font-size:30px;margin:0 auto 12px;
+  }
+  .success h3{margin:0 0 6px;font-size:18px}
+  .success p{margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.6}
+  .order-id{background:var(--amber-soft);border:1px dashed #e6c07a;border-radius:11px;padding:10px;font-weight:800;letter-spacing:1px;margin-bottom:12px}
+  footer.site{max-width:1080px;margin:0 auto;padding:0 16px 26px;color:var(--muted);font-size:11.5px;text-align:center}
+
+  @media (max-width:600px){
+    .hero .stat{margin-left:0}
+    .shop-grid{grid-template-columns:1fr}
+    .top-row h1{font-size:17px}
+    .user-chip span.nm{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+    .price s{display:block;margin:0}
+    .price{text-align:right;line-height:1.25}
+  }
+</style>
+</head>
+<body>
+<div id="storeWarn" class="store-warn hidden"></div>
+
+<!-- ============ AUTH ============ -->
+<noscript>
+  <div style="background:#fdecea;color:#8c2a1e;padding:12px 16px;font:600 13.5px/1.5 Segoe UI,system-ui,sans-serif;text-align:center">
+    Is page par JavaScript band hai, isliye Sign up / Log in kaam nahi karega. Chrome ya Safari mein file kholein.
+  </div>
+</noscript>
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-top">
+      <div class="brand"><div class="logo">2P</div><h1>Second Plate</h1></div>
+      <p>Bacha hua accha khana — aadhe daam par. Waste kam, swaad zyada.</p>
+    </div>
+    <div class="auth-body">
+      <div class="role-tabs">
+        <button id="tabCustomer" class="active" type="button">Customer</button>
+        <button id="tabOwner" type="button">Hotel Owner</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="field" id="nameField">
+          <label for="fName">Naam</label>
+          <input id="fName" type="text" placeholder="Aapka poora naam" autocomplete="name">
+        </div>
+        <div class="field" id="shopField" style="display:none">
+          <label for="fShopName">Shop ka naam</label>
+          <input id="fShopName" type="text" placeholder="Jaise: Gupta Ji Ka Dhaba">
+        </div>
+        <div class="field" id="areaField" style="display:none">
+          <label for="fShopArea">Location / area</label>
+          <input id="fShopArea" type="text" placeholder="Jaise: Laxmi Nagar, Delhi">
+        </div>
+        <div class="field">
+          <label for="fPhone">Mobile number</label>
+          <input id="fPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="fPass">Password</label>
+          <input id="fPass" type="password" placeholder="Kam se kam 4 character" autocomplete="current-password">
+        </div>
+        <p class="err" id="authErr"></p>
+        <button class="btn" id="authSubmit" type="button">Sign up</button>
+      </form>
+
+      <div class="switch-line">
+        <span id="switchText">Pehle se account hai?</span>
+        <button id="switchMode" type="button">Log in</button>
+      </div>
+      <p class="accounts-info" id="accountsInfo"></p>
+      <p class="fineprint">Aapka data isi browser mein save hota hai (demo site).<br>Shop numbers har hotel card par diye hain.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-row">
+      <div class="logo">2P</div>
+      <div class="brandtext">
+        <h1>Second Plate</h1>
+        <span class="tag">Rescue good food · save 50%</span>
+      </div>
+      <button class="cart-btn" id="cartOpen" type="button">Cart <span class="badge" id="cartCount">0</span></button>
+    </div>
+    <div class="top-sub">
+      <div class="user-chip"><span id="chipRole">Customer</span><span class="sep">·</span><b class="nm" id="chipName">Guest</b></div>
+      <button class="logout" id="logoutBtn" type="button">Logout</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="shops" class="active" type="button">Hotels &amp; Food</button>
+      <button data-view="orders" type="button">My Orders</button>
+      <button data-view="owner" id="ownerTab" class="hidden" type="button">Owner Panel</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SHOPS -->
+    <section id="view-shops">
+      <div class="hero">
+        <div>
+          <h2>Good food, half price.</h2>
+          <p>10 hotels ke bache hue fresh items — order karo, waste bachao, paisa bachao.</p>
+        </div>
+        <div class="stat"><b id="statCount">10</b><span>hotels live</span></div>
+      </div>
+      <div class="searchbar">
+        <input id="searchInput" type="search" placeholder="Hotel ya dish search karein...">
+      </div>
+      <div class="section-title"><h3>Aaj ka rescue menu</h3><span id="shopCountLabel"></span></div>
+      <div class="shop-grid" id="shopGrid"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="view-orders" class="hidden">
+      <div class="section-title"><h3>My Orders</h3><span>aapke saare orders</span></div>
+      <div id="ordersList"></div>
+    </section>
+
+    <!-- OWNER -->
+    <section id="view-owner" class="hidden">
+      <div class="section-title"><h3>Owner Panel</h3><span>aapki shop ka control</span></div>
+      <div id="ownerPanel"></div>
+    </section>
+  </main>
+
+  <footer class="site">Second Plate · v1.4 · demo build 20-12-2026</footer>
+</div>
+
+<!-- CART -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="drawer-head">
+    <h3>Your cart</h3>
+    <button class="close-x" id="cartClose" type="button">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<!-- CHECKOUT -->
+<div class="modal" id="checkoutModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="checkoutTitle">Checkout</h3>
+      <button class="close-x" id="checkoutClose" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="checkoutBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- data ---------------- */
+  var BASE_SHOPS = [
+    {id:"sh1", name:"Sharma Ji Ka Dhaba", area:"Rajouri Garden", phone:"98110 23456", rating:4.5, emoji:"🍛",
+      items:[
+        {id:"i101", name:"Rajma Chawal", desc:"1 plate · fresh 6 pm batch", mrp:180, price:79, veg:true},
+        {id:"i102", name:"Kadhi Pakora + Rice", desc:"1 plate", mrp:160, price:69, veg:true},
+        {id:"i103", name:"Butter Roti (4 pcs)", desc:"4 rotis + achar", mrp:80, price:35, veg:true}
+      ]},
+    {id:"sh2", name:"Hotel Annapurna", area:"Karol Bagh", phone:"98211 44781", rating:4.3, emoji:"🍲",
+      items:[
+        {id:"i201", name:"Veg Thali (full)", desc:"dal, sabzi, 4 roti, rice, salad", mrp:260, price:119, veg:true},
+        {id:"i202", name:"Paneer Butter Masala", desc:"250 g gravy", mrp:240, price:109, veg:true},
+        {id:"i203", name:"Jeera Rice", desc:"1 bowl", mrp:120, price:49, veg:true}
+      ]},
+    {id:"sh3", name:"Biryani Blues", area:"Lajpat Nagar", phone:"98103 55220", rating:4.6, emoji:"🍚",
+      items:[
+        {id:"i301", name:"Chicken Dum Biryani", desc:"half plate + raita", mrp:320, price:149, veg:false},
+        {id:"i302", name:"Veg Hyderabadi Biryani", desc:"half plate + raita", mrp:260, price:115, veg:true},
+        {id:"i303", name:"Seekh Kebab (4 pcs)", desc:"4 pieces", mrp:280, price:129, veg:false}
+      ]},
+    {id:"sh4", name:"Tandoori Nights", area:"Connaught Place", phone:"98186 70112", rating:4.4, emoji:"🍗",
+      items:[
+        {id:"i401", name:"Tandoori Chicken (half)", desc:"half bird, 4 pcs", mrp:420, price:189, veg:false},
+        {id:"i402", name:"Paneer Tikka", desc:"8 pcs + salad", mrp:300, price:135, veg:true},
+        {id:"i403", name:"Butter Naan (2 pcs)", desc:"2 naans", mrp:90, price:39, veg:true}
+      ]},
+    {id:"sh5", name:"South Spice Cafe", area:"Hauz Khas", phone:"99999 12345", rating:4.7, emoji:"🥘",
+      items:[
+        {id:"i501", name:"Masala Dosa", desc:"1 dosa + sambhar + chutney", mrp:150, price:65, veg:true},
+        {id:"i502", name:"Idli Sambhar (4 pcs)", desc:"4 idli", mrp:110, price:45, veg:true},
+        {id:"i503", name:"Curd Rice", desc:"1 bowl", mrp:130, price:55, veg:true}
+      ]},
+    {id:"sh6", name:"Gujarati Thali House", area:"Janakpuri", phone:"98112 66334", rating:4.2, emoji:"🍽️",
+      items:[
+        {id:"i601", name:"Gujarati Thali", desc:"6 items + rotli + rice", mrp:280, price:125, veg:true},
+        {id:"i602", name:"Dhokla (6 pcs)", desc:"6 pieces + chutney", mrp:120, price:49, veg:true},
+        {id:"i603", name:"Khandvi", desc:"200 g", mrp:110, price:45, veg:true}
+      ]},
+    {id:"sh7", name:"Momo Street", area:"Kamla Nagar", phone:"98730 88991", rating:4.1, emoji:"🥟",
+      items:[
+        {id:"i701", name:"Veg Steamed Momo (8 pcs)", desc:"8 pcs + chutney", mrp:120, price:49, veg:true},
+        {id:"i702", name:"Chicken Fried Momo (8 pcs)", desc:"8 pcs + chutney", mrp:160, price:69, veg:false},
+        {id:"i703", name:"Chilli Paneer Momo", desc:"8 pcs", mrp:150, price:65, veg:true}
+      ]},
+    {id:"sh8", name:"The Green Bowl", area:"Saket", phone:"98100 77452", rating:4.5, emoji:"🥗",
+      items:[
+        {id:"i801", name:"Paneer Protein Bowl", desc:"quinoa, paneer, veggies", mrp:340, price:155, veg:true},
+        {id:"i802", name:"Chicken Caesar Bowl", desc:"chicken, lettuce, dressing", mrp:380, price:169, veg:false},
+        {id:"i803", name:"Fruit &amp; Curd Bowl", desc:"seasonal fruits", mrp:200, price:85, veg:true}
+      ]},
+    {id:"sh9", name:"Chaat Chowk", area:"Chandni Chowk", phone:"98999 33447", rating:4.4, emoji:"🥣",
+      items:[
+        {id:"i901", name:"Papdi Chaat", desc:"1 plate", mrp:90, price:39, veg:true},
+        {id:"i902", name:"Dahi Bhalla (2 pcs)", desc:"2 pieces", mrp:110, price:45, veg:true},
+        {id:"i903", name:"Aloo Tikki (2 pcs)", desc:"2 tikki + chole", mrp:100, price:42, veg:true}
+      ]},
+    {id:"sh10", name:"Bakery Bites", area:"Defence Colony", phone:"98107 55661", rating:4.3, emoji:"🥐",
+      items:[
+        {id:"i1001", name:"Veg Puff (3 pcs)", desc:"3 puffs", mrp:90, price:39, veg:true},
+        {id:"i1002", name:"Chocolate Pastry", desc:"1 slice", mrp:120, price:49, veg:true},
+        {id:"i1003", name:"Garlic Bread (4 pcs)", desc:"4 pieces", mrp:140, price:59, veg:true}
+      ]}
+  ];
+
+  var K = {users:"sp_users_v1", session:"sp_session_v1", orders:"sp_orders_v1", stock:"sp_stock_v1", shops:"sp_shops_v1"};
+
+  /* ---------------- storage helpers ---------------- */
+  function load(key, fallback){
+    try{ var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch(e){ return fallback; }
+  }
+  var storageOk = (function(){
+    try{ localStorage.setItem("sp_test", "1"); localStorage.removeItem("sp_test"); return true; }
+    catch(e){ return false; }
+  })();
+  function warnStorage(msg){
+    var b = document.getElementById("storeWarn");
+    if(!b) return;
+    b.textContent = msg;
+    b.classList.remove("hidden");
+  }
+  function save(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch(e){
+      warnStorage("Save nahi ho paya. Browser ka storage bhar gaya hai ya save band hai — purani photos hatayein, ya Chrome mein kholein (private mode band karein).");
+      return false;
+    }
+  }
+
+  var users   = load(K.users, []);
+  var session = load(K.session, null);
+  var orders  = load(K.orders, []);
+  var stock   = load(K.stock, {});      // itemId -> true/false (available)
+  var ownerShops = load(K.shops, []);   // shops banaye gaye owner accounts
+  var cart    = [];                      // {shopId, itemId, qty}
+
+  var authMode = "signup";   // signup | login
+  var authRole = "customer"; // customer | owner
+
+  var $ = function(id){ return document.getElementById(id); };
+  function allShops(){ return BASE_SHOPS.concat(ownerShops); }
+  function shopById(id){
+    var list = allShops();
+    for(var i=0;i<list.length;i++){ if(list[i].id===id) return list[i]; }
+    return null;
+  }
+  function itemById(shop, id){ for(var i=0;i<shop.items.length;i++){ if(shop.items[i].id===id) return shop.items[i]; } return null; }
+  function isAvailable(itemId){ return stock[itemId] !== false; }
+  function rupee(n){ return "₹" + n; }
+  function initials(name){
+    var parts = String(name).replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean);
+    var out = parts.slice(0,2).map(function(w){ return w.charAt(0); }).join("");
+    return (out || "SP").toUpperCase();
+  }
+  function pickPhoto(inputEl, cb){
+    var f = inputEl.files && inputEl.files[0];
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ toast("Sirf photo (jpg/png) chunein."); return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var max = 520, w = img.width, h = img.height;
+        if(w > max || h > max){ var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        try{ cb(c.toDataURL("image/jpeg", 0.72)); }
+        catch(err){ toast("Photo save nahi ho payi."); }
+      };
+      img.onerror = function(){ toast("Photo padhi nahi ja saki."); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function(){ toast("File padhi nahi ja saki."); };
+    reader.readAsDataURL(f);
+  }
+
+  var PHONE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.7 2.6a2 2 0 0 1-.5 2.1L8.1 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.4 1.7.6 2.6.7a2 2 0 0 1 1.7 2z"/></svg>';
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------------- AUTH ---------------- */
+  function renderAccountsInfo(){
+    var box = $("accountsInfo");
+    if(!box) return;
+    if(!users.length){ box.innerHTML = "Is browser mein abhi koi account save nahi hai."; return; }
+    var list = users.map(function(u){
+      var p = u.phone;
+      return (u.role === "owner" ? "Shop owner" : "Customer") + ": <b>" + p.slice(0,2) + "*****" + p.slice(-3) + "</b>";
+    });
+    box.innerHTML = "Is browser mein " + users.length + " account save hain — " + list.join(" · ");
+  }
+
+  function setRole(role){
+    authRole = role;
+    $("tabCustomer").classList.toggle("active", role==="customer");
+    $("tabOwner").classList.toggle("active", role==="owner");
+    var showShop = (role==="owner" && authMode==="signup");
+    $("shopField").style.display = showShop ? "block" : "none";
+    $("areaField").style.display = showShop ? "block" : "none";
+  }
+
+  function setMode(mode){
+    authMode = mode;
+    var isSignup = mode === "signup";
+    $("nameField").style.display = isSignup ? "block" : "none";
+    var showShop = (isSignup && authRole==="owner");
+    $("shopField").style.display = showShop ? "block" : "none";
+    $("areaField").style.display = showShop ? "block" : "none";
+    $("authSubmit").textContent = isSignup ? "Sign up" : "Log in";
+    $("switchText").textContent = isSignup ? "Pehle se account hai?" : "Naya account?";
+    $("switchMode").textContent = isSignup ? "Log in" : "Sign up";
+    $("authErr").textContent = "";
+    renderAccountsInfo();
+  }
+
+  function showAuthError(msg){
+    $("authErr").textContent = msg;
+    $("authErr").scrollIntoView({block:"nearest"});
+  }
+
+  function handleAuth(e){
+    if(e && e.preventDefault) e.preventDefault();
+    if(e && e.stopPropagation) e.stopPropagation();
+    var name = $("fName").value.trim();
+    var phone = $("fPhone").value.replace(/\D/g,"");
+    var pass = $("fPass").value;
+
+    if(authMode === "signup"){
+      if(name.length < 2) return showAuthError("Poora naam likhein.");
+      if(phone.length !== 10) return showAuthError("10 digit ka mobile number daalein.");
+      if(pass.length < 4) return showAuthError("Password kam se kam 4 character ka ho.");
+      if(users.some(function(u){ return u.phone === phone; })) return showAuthError("Ye number pehle se registered hai. Log in karein.");
+      var shopId = null;
+      if(authRole === "owner"){
+        var shopName = $("fShopName").value.trim();
+        var shopArea = $("fShopArea").value.trim();
+        if(shopName.length < 2) return showAuthError("Shop ka naam likhein.");
+        if(shopArea.length < 2) return showAuthError("Shop ki location likhein.");
+        shopId = "us-" + Date.now().toString(36);
+        ownerShops.push({id:shopId, name:shopName, area:shopArea, phone:phone, custom:true, items:[]});
+        save(K.shops, ownerShops);
+      }
+      var user = {name:name, phone:phone, pass:pass, role:authRole, shop:shopId};
+      users.push(user); save(K.users, users);
+      login(user);
+    } else {
+      if(phone.length !== 10) return showAuthError("10 digit ka mobile number daalein.");
+      var found = null;
+      for(var i=0;i<users.length;i++){
+        if(users[i].phone === phone && users[i].pass === pass){ found = users[i]; break; }
+      }
+      if(!found) return showAuthError("Number ya password galat hai.");
+      if(found.role !== authRole) return showAuthError("Ye account " + (found.role==="owner"?"Hotel Owner":"Customer") + " ka hai. Upar sahi tab chunein.");
+      login(found);
+    }
+  }
+
+  function login(user){
+    session = {name:user.name, phone:user.phone, role:user.role, shop:user.shop};
+    save(K.session, session);
+    $("authErr").textContent = "";
+    $("authForm").reset();
+    enterApp();
+  }
+
+  function logout(){
+    session = null; save(K.session, null);
+    cart = [];
+    $("app").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+    setMode("login"); setRole("customer");
+    renderAccountsInfo();
+    closeCart();
+  }
+
+  function enterApp(){
+    $("authScreen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("chipName").textContent = session.name;
+    $("chipRole").textContent = session.role === "owner" ? "Owner" : "Customer";
+    $("ownerTab").classList.toggle("hidden", session.role !== "owner");
+    $("statCount").textContent = allShops().length;
+    renderShops();
+    renderOrders();
+    renderOwner();
+    renderCart();
+    switchView(session.role === "owner" ? "owner" : "shops");
+  }
+
+  /* ---------------- SHOPS ---------------- */
+  function qtyInCart(itemId){
+    for(var i=0;i<cart.length;i++){ if(cart[i].itemId === itemId) return cart[i].qty; }
+    return 0;
+  }
+
+  function renderShops(){
+    var q = ($("searchInput").value || "").toLowerCase().trim();
+    var html = "", shown = 0;
+    allShops().forEach(function(shop){
+      var items = shop.items.filter(function(it){
+        if(!q) return true;
+        return (shop.name + " " + shop.area + " " + it.name).toLowerCase().indexOf(q) !== -1;
+      });
+      var nameHit = (shop.name + " " + shop.area).toLowerCase().indexOf(q) !== -1;
+      if(!items.length && !(shop.custom && (!q || nameHit))) return;   // owner ki nayi shop chhupao mat
+      shown++;
+      html += '<article class="shop">'
+        + '<div class="shop-head">'
+        +   (shop.photo ? '<div class="shop-emoji photo"><img src="'+shop.photo+'" alt=""></div>'
+                          : '<div class="shop-emoji">'+initials(shop.name)+'</div>')
+        +   '<div><h4>'+esc(shop.name)+'</h4>'
+        +     '<div class="shop-meta">'+esc(shop.area)+' · '+shop.items.length+' items</div></div>'
+        +   '<div class="rating">'+(shop.rating ? "★ "+shop.rating.toFixed(1) : "New")+'</div>'
+        + '</div>'
+        + '<div class="shop-phone">'+PHONE_SVG+'<span>Shop number: '+esc(shop.phone)+'</span></div>'
+        + '<div class="items">';
+      if(!items.length){
+        html += '<div class="empty" style="padding:14px 0 6px">Abhi items add nahi hue — jald aa raha hai.<br>'
+             +  'Order ke liye shop number par call karein.</div>';
+      }
+      items.forEach(function(it){
+        var qty = qtyInCart(it.id);
+        var off = Math.round((1 - it.price/it.mrp) * 100);
+        html += '<div class="item">'
+          + (it.photo ? '<div class="item-thumb"><img src="'+it.photo+'" alt=""></div>' : '')
+          + '<span class="vegdot'+(it.veg?"":" nonveg")+'"><i></i></span>'
+          + '<div class="item-info"><b>'+it.name+'</b><small>'+it.desc+' · '+off+'% off</small></div>'
+          + '<div class="price"><s>'+rupee(it.mrp)+'</s>'+rupee(it.price)+'</div>';
+        if(!isAvailable(it.id)){
+          html += '<button class="add" type="button" disabled>Sold out</button>';
+        } else if(qty > 0){
+          html += '<div class="stepper"><button type="button" data-dec="'+it.id+'">−</button><span>'+qty+'</span><button type="button" data-inc="'+it.id+'">+</button></div>';
+        } else {
+          html += '<button class="add" type="button" data-add="'+it.id+'">Add</button>';
+        }
+        html += '</div>';
+      });
+      html += '</div></article>';
+    });
+    $("shopGrid").innerHTML = html || '<div class="empty">Koi hotel ya dish nahi mili.<br>Search clear karke dekhein.</div>';
+    $("shopCountLabel").textContent = shown + " hotels";
+  }
+
+  function findShopOfItem(itemId){
+    var list = allShops();
+    for(var i=0;i<list.length;i++){
+      for(var j=0;j<list[i].items.length;j++){
+        if(list[i].items[j].id === itemId) return list[i];
+      }
+    }
+    return null;
+  }
+
+  function addToCart(itemId){
+    var shop = findShopOfItem(itemId);
+    if(!shop) return;
+    if(!isAvailable(itemId)){ toast("Ye item aaj sold out hai."); return; }
+    var line = null;
+    for(var i=0;i<cart.length;i++){ if(cart[i].itemId === itemId){ line = cart[i]; break; } }
+    if(line) line.qty++;
+    else cart.push({shopId:shop.id, itemId:itemId, qty:1});
+    renderCart(); renderShops();
+    toast("Cart mein add ho gaya");
+  }
+
+  function changeQty(itemId, delta){
+    for(var i=0;i<cart.length;i++){
+      if(cart[i].itemId === itemId){
+        cart[i].qty += delta;
+        if(cart[i].qty <= 0) cart.splice(i,1);
+        break;
+      }
+    }
+    renderCart(); renderShops();
+  }
+
+  /* ---------------- CART ---------------- */
+  function cartLines(){
+    var out = [];
+    cart.forEach(function(c){
+      var shop = shopById(c.shopId); if(!shop) return;
+      var it = itemById(shop, c.itemId); if(!it) return;
+      out.push({shop:shop, item:it, qty:c.qty});
+    });
+    return out;
+  }
+
+  function cartTotals(){
+    var total = 0, mrpTotal = 0, count = 0;
+    cartLines().forEach(function(l){
+      total += l.item.price * l.qty;
+      mrpTotal += l.item.mrp * l.qty;
+      count += l.qty;
+    });
+    return {total:total, mrpTotal:mrpTotal, saving:mrpTotal-total, count:count};
+  }
+
+  function renderCart(){
+    var t = cartTotals();
+    $("cartCount").textContent = t.count;
+    var body = $("cartBody"), foot = $("cartFoot");
+    if(!t.count){
+      body.innerHTML = '<div class="empty">Cart khali hai.<br>Hotel se kuch add karein — aadhe daam par milta hai.</div>';
+      foot.innerHTML = "";
+      return;
+    }
+    var html = "", lastShop = null;
+    cartLines().forEach(function(l){
+      if(l.shop.id !== lastShop){
+        html += '<div class="cart-shop">'+esc(l.shop.name)+' · '+esc(l.shop.phone)+'</div>';
+        lastShop = l.shop.id;
+      }
+      html += '<div class="cart-line">'
+        + '<div class="ci"><b>'+l.item.name+'</b><small>'+rupee(l.item.price)+' × '+l.qty+' = '+rupee(l.item.price*l.qty)+'</small></div>'
+        + '<div class="stepper"><button type="button" data-dec="'+l.item.id+'">−</button><span>'+l.qty+'</span><button type="button" data-inc="'+l.item.id+'">+</button></div>'
+        + '</div>';
+    });
+    body.innerHTML = html;
+
+    foot.innerHTML = '<div class="sum"><span>MRP total</span><span><s>'+rupee(t.mrpTotal)+'</s></span></div>'
+      + '<div class="sum save"><span>Second Plate saving</span><span>− '+rupee(t.saving)+'</span></div>'
+      + '<div class="sum"><span>Delivery</span><span>FREE</span></div>'
+      + '<div class="sum total"><span>To pay</span><span>'+rupee(t.total)+'</span></div>'
+      + '<button class="btn amber" id="checkoutBtn" type="button">Checkout · '+rupee(t.total)+'</button>';
+  }
+
+  function openCart(){ $("drawer").classList.add("show"); $("scrim").classList.add("show"); }
+  function closeCart(){ $("drawer").classList.remove("show"); $("scrim").classList.remove("show"); }
+
+  /* ---------------- CHECKOUT ---------------- */
+  var payMethod = "UPI";
+
+  function openCheckout(){
+    var t = cartTotals();
+    if(!t.count){ toast("Pehle cart mein kuch add karein."); return; }
+    closeCart();
+    $("checkoutTitle").textContent = "Checkout";
+    $("checkoutBody").innerHTML =
+      '<form id="payForm">'
+      + '<div class="field"><label for="cAddr">Delivery address</label>'
+      +   '<textarea id="cAddr" rows="2" placeholder="Flat / house, street, area, city"></textarea></div>'
+      + '<div class="field"><label for="cPhone">Mobile number (order updates)</label>'
+      +   '<input id="cPhone" type="tel" inputmode="numeric" maxlength="10" value="'+esc(session.phone)+'"></div>'
+      + '<div class="field"><label>Payment</label><div class="pay-opts">'
+      +   payOption("UPI","UPI / GPay / PhonePe")
+      +   payOption("Card","Debit / Credit card")
+      +   payOption("Cash","Cash on delivery")
+      + '</div></div>'
+      + '<div class="sum"><span>Items ('+t.count+')</span><span>'+rupee(t.total)+'</span></div>'
+      + '<div class="sum save"><span>Aapne bachaye</span><span>'+rupee(t.saving)+'</span></div>'
+      + '<div class="sum total"><span>Total</span><span>'+rupee(t.total)+'</span></div>'
+      + '<p class="err" id="payErr"></p>'
+      + '<button class="btn" type="submit">Place order · '+rupee(t.total)+'</button>'
+      + '</form>';
+    markPay();
+    $("checkoutModal").classList.add("show");
+    $("payForm").addEventListener("submit", placeOrder);
+    document.querySelectorAll(".pay-opt input").forEach(function(r){
+      r.addEventListener("change", function(){ payMethod = r.value; markPay(); });
+    });
+  }
+
+  function payOption(val, label){
+    return '<label class="pay-opt'+(payMethod===val?" sel":"")+'"><input type="radio" name="pay" value="'+val+'"'+(payMethod===val?" checked":"")+'> '+label+'</label>';
+  }
+  function markPay(){
+    document.querySelectorAll(".pay-opt").forEach(function(el){
+      var inp = el.querySelector("input");
+      el.classList.toggle("sel", inp.checked);
+      if(inp.checked) payMethod = inp.value;
+    });
+  }
+
+  function placeOrder(e){
+    e.preventDefault();
+    var addr = $("cAddr").value.trim();
+    var phone = $("cPhone").value.replace(/\D/g,"");
+    if(addr.length < 8){ $("payErr").textContent = "Poora delivery address likhein."; return; }
+    if(phone.length !== 10){ $("payErr").textContent = "10 digit ka mobile number daalein."; return; }
+
+    var t = cartTotals();
+    var lines = cartLines().map(function(l){
+      return {shopId:l.shop.id, shopName:l.shop.name, shopPhone:l.shop.phone, itemId:l.item.id,
+              name:l.item.name, price:l.item.price, qty:l.qty};
+    });
+    var order = {
+      id: "SP-" + Date.now().toString().slice(-6),
+      at: new Date().toISOString(),
+      user: session.name, userPhone: session.phone,
+      address: addr, phone: phone, pay: payMethod,
+      items: lines, total: t.total, saving: t.saving
+    };
+    orders.unshift(order); save(K.orders, orders);
+    cart = []; save(K.stock, stock);
+    renderCart(); renderShops(); renderOrders(); renderOwner();
+
+    var shops = {};
+    lines.forEach(function(l){ shops[l.shopId] = l; });
+    var shopLines = Object.keys(shops).map(function(id){
+      var l = shops[id];
+      return '<div class="sum"><span>'+esc(l.shopName)+'</span><span class="ic">'+PHONE_SVG+' '+esc(l.shopPhone)+'</span></div>';
+    }).join("");
+
+    $("checkoutTitle").textContent = "Order placed";
+    $("checkoutBody").innerHTML =
+      '<div class="success">'
+      + '<div class="tick">✓</div>'
+      + '<h3>Order confirm ho gaya!</h3>'
+      + '<div class="order-id">'+order.id+'</div>'
+      + '<p>'+rupee(order.total)+' · '+order.pay+' · '+esc(addr)+'<br>Order updates '+esc(phone)+' par aayenge.</p>'
+      + shopLines
+      + '<button class="btn" id="doneBtn" type="button" style="margin-top:14px">Theek hai</button>'
+      + '</div>';
+    $("doneBtn").addEventListener("click", function(){ $("checkoutModal").classList.remove("show"); switchView("orders"); });
+    toast("Order placed · " + order.id);
+  }
+
+  /* ---------------- ORDERS ---------------- */
+  function renderOrders(){
+    var mine = orders.filter(function(o){ return o.userPhone === (session && session.phone); });
+    if(!mine.length){
+      $("ordersList").innerHTML = '<div class="empty">Abhi koi order nahi hai.<br>Hotels tab se kuch order karein.</div>';
+      return;
+    }
+    $("ordersList").innerHTML = mine.map(function(o){
+      var items = o.items.map(function(l){ return esc(l.name) + " × " + l.qty; }).join(", ");
+      var shops = o.items.map(function(l){ return l.shopName; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).join(", ");
+      var when = new Date(o.at).toLocaleString("en-IN", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"});
+      return '<div class="order-card">'
+        + '<div class="order-top"><b>'+o.id+'</b><span class="pill">'+esc(o.pay)+'</span>'
+        +   '<span style="margin-left:auto;font-size:11.5px;color:var(--muted)">'+when+'</span></div>'
+        + '<div class="order-items">'+esc(shops)+'<br>'+items+'<br>'+esc(o.address)+'</div>'
+        + '<div class="order-foot"><span>Total</span><b>'+rupee(o.total)+'</b></div>'
+        + '</div>';
+    }).join("");
+  }
+
+  /* ---------------- OWNER ---------------- */
+  var editingItem = null;
+  var pendingShopPhoto = null;
+  var pendingItemPhoto = null;
+
+  function renderOwner(){
+    var panel = $("ownerPanel");
+    if(!session || session.role !== "owner"){
+      panel.innerHTML = '<div class="empty">Ye panel sirf hotel owner ke liye hai.</div>';
+      return;
+    }
+    var shop = shopById(session.shop);
+    if(!shop){
+      panel.innerHTML = '<div class="empty">Aapki shop set nahi hai. Logout karke naya owner account banayein.</div>';
+      return;
+    }
+    var mine = !!shop.custom;
+    pendingShopPhoto = shop.photo || null;
+    var myOrders = orders.filter(function(o){
+      return o.items.some(function(l){ return l.shopId === shop.id; });
+    });
+
+    /* shop summary */
+    var html = '<div class="owner-card">'
+      + '<h4>'+esc(shop.name)+'</h4>'
+      + '<div class="muted">'+esc(shop.area)+' · Shop number '+esc(shop.phone)+' · '+(shop.rating ? "★ "+shop.rating.toFixed(1) : "New shop")+'</div>'
+      + '<div class="muted" style="margin-top:6px">Owner: '+esc(session.name)+' · '+esc(session.phone)+'</div>'
+      + (mine ? '' : '<div class="muted" style="margin-top:8px;color:#a5761b">Ye demo shop hai (read-only). Apni shop banane ke liye Logout karke naya Hotel Owner account banayein.</div>')
+      + '</div>';
+
+    html += '<div class="owner-card"><h4 style="margin-bottom:6px">Backup &amp; restore</h4>'
+      + '<div class="muted" style="font-size:12px;line-height:1.5;margin-bottom:8px">Apne accounts, shop aur items ka backup file download karein. Doosre phone/browser par restore kar sakte hain.</div>'
+      + '<div class="backup-row">'
+      +   '<button class="btn" id="backupBtn" type="button">Backup download</button>'
+      +   '<label class="photo-pick" style="flex:1;display:grid;place-items:center">Restore backup<input id="restoreInput" type="file" accept="application/json,.json"></label>'
+      + '</div></div>';
+
+    if(mine){
+      /* shop details editor */
+      html += '<div class="owner-card"><h4 style="margin-bottom:10px">Shop details</h4>'
+        + '<div class="field"><label for="oSName">Shop ka naam</label><input id="oSName" type="text" value="'+esc(shop.name)+'"></div>'
+        + '<div class="field"><label for="oSArea">Location / area</label><input id="oSArea" type="text" value="'+esc(shop.area)+'"></div>'
+        + '<div class="field"><label for="oSPhone">Shop ka mobile number</label><input id="oSPhone" type="tel" inputmode="numeric" maxlength="10" value="'+esc(shop.phone)+'"></div>'
+        + '<div class="field"><label>Shop ki photo</label>'
+        +   '<div class="photo-row">'
+        +     (shop.photo ? '<img class="photo-prev" id="sPhotoPrev" src="'+shop.photo+'" alt="">'
+                            : '<div class="photo-prev empty" id="sPhotoPrev">Photo<br>nahi</div>')
+        +     '<div class="photo-actions">'
+        +       '<label class="photo-pick">Photo chunein<input id="sPhoto" type="file" accept="image/*"></label>'
+        +       (shop.photo ? '<button class="photo-clear" id="sPhotoClear" type="button">Photo hatayein</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        +   '<div class="photo-hint">Camera ya gallery se photo lein — apne aap chhoti ho jayegi.</div>'
+        + '</div>'
+        + '<p class="err" id="shopErr"></p>'
+        + '<button class="btn" id="saveShopBtn" type="button">Save shop details</button>'
+        + '</div>';
+
+      /* item editor */
+      var e = editingItem ? itemById(shop, editingItem) : null;
+      pendingItemPhoto = e ? (e.photo || null) : null;
+      html += '<div class="owner-card"><h4 style="margin-bottom:10px">'+(e ? "Item edit karein" : "Naya item add karein")+'</h4>'
+        + '<div class="field"><label for="iName">Item ka naam</label><input id="iName" type="text" placeholder="Jaise: Rajma Chawal" value="'+(e ? esc(e.name) : '')+'"></div>'
+        + '<div class="field"><label for="iDesc">Chhoti detail (optional)</label><input id="iDesc" type="text" placeholder="1 plate · fresh 6 pm batch" value="'+(e ? esc(e.desc) : '')+'"></div>'
+        + '<div class="row2">'
+        +   '<div class="field"><label for="iMrp">Asli daam (MRP ₹)</label><input id="iMrp" type="number" inputmode="numeric" min="1" placeholder="180" value="'+(e ? e.mrp : '')+'"></div>'
+        +   '<div class="field"><label for="iPrice">Aapka daam (₹)</label><input id="iPrice" type="number" inputmode="numeric" min="1" placeholder="79" value="'+(e ? e.price : '')+'"></div>'
+        + '</div>'
+        + '<div class="field"><label>Item ki photo</label>'
+        +   '<div class="photo-row">'
+        +     (e && e.photo ? '<img class="photo-prev" id="iPhotoPrev" src="'+e.photo+'" alt="">'
+                              : '<div class="photo-prev empty" id="iPhotoPrev">Photo<br>nahi</div>')
+        +     '<div class="photo-actions">'
+        +       '<label class="photo-pick">Photo chunein<input id="iPhoto" type="file" accept="image/*"></label>'
+        +       (e && e.photo ? '<button class="photo-clear" id="iPhotoClear" type="button">Photo hatayein</button>' : '')
+        +     '</div>'
+        +   '</div>'
+        + '</div>'
+        + '<label class="check-line"><input id="iVeg" type="checkbox"'+(e && !e.veg ? '' : ' checked')+'> Veg item</label>'
+        + '<p class="err" id="itemErr"></p>'
+        + '<button class="btn amber" id="saveItemBtn" type="button">'+(e ? "Update item" : "Add item")+'</button>'
+        + (e ? '<button class="btn ghost" id="cancelItemBtn" type="button" style="margin-top:8px">Cancel</button>' : '')
+        + '</div>';
+    }
+
+    /* menu list */
+    html += '<div class="owner-card"><h4 style="margin-bottom:6px">Menu ('+shop.items.length+' items)</h4>';
+    if(!shop.items.length){
+      html += '<div class="empty" style="padding:18px 0">Abhi koi item nahi hai.'+(mine ? ' Upar se item add karein — uske baad customers ko shop dikhegi.' : '')+'</div>';
+    } else {
+      shop.items.forEach(function(it){
+        html += '<div class="stock-row">'
+          + (it.photo ? '<div class="item-thumb" style="width:38px;height:38px;border-radius:9px"><img src="'+it.photo+'" alt=""></div>' : '')
+          + '<div style="min-width:0"><b style="font-size:13.5px;font-weight:600">'+esc(it.name)+'</b>'
+          +   '<div class="muted" style="font-size:11.5px"><s>'+rupee(it.mrp)+'</s> '+rupee(it.price)+'</div></div>'
+          + (mine ? '<div class="mini-btns"><button type="button" data-edit="'+it.id+'">Edit</button>'
+                    + '<button type="button" class="danger" data-del="'+it.id+'">Delete</button></div>' : '')
+          + '<label class="switch"><input type="checkbox" data-stock="'+it.id+'"'+(isAvailable(it.id) ? " checked" : "")+'><span class="slider"></span></label>'
+          + '</div>';
+      });
+    }
+    html += '</div>';
+
+    /* orders */
+    html += '<div class="section-title"><h3>Orders received</h3><span>'+myOrders.length+'</span></div>';
+    if(!myOrders.length){
+      html += '<div class="empty">Abhi koi order nahi aaya.</div>';
+    } else {
+      myOrders.forEach(function(o){
+        var lines = o.items.filter(function(l){ return l.shopId === shop.id; });
+        var sum = lines.reduce(function(a,l){ return a + l.price*l.qty; }, 0);
+        var items = lines.map(function(l){ return esc(l.name)+" × "+l.qty; }).join(", ");
+        var when = new Date(o.at).toLocaleString("en-IN", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"});
+        html += '<div class="order-card">'
+          + '<div class="order-top"><b>'+o.id+'</b><span class="pill">'+esc(o.pay)+'</span>'
+          +   '<span style="margin-left:auto;font-size:11.5px;color:var(--muted)">'+when+'</span></div>'
+          + '<div class="order-items">'+esc(o.user)+' · '+esc(o.phone)+'<br>'+items+'<br>'+esc(o.address)+'</div>'
+          + '<div class="order-foot"><span>Shop ka hissa</span><b>'+rupee(sum)+'</b></div>'
+          + '</div>';
+      });
+    }
+    panel.innerHTML = html;
+
+    /* ---- wiring ---- */
+    panel.querySelectorAll("input[data-stock]").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        stock[cb.getAttribute("data-stock")] = cb.checked;
+        save(K.stock, stock);
+        renderShops();
+        toast(cb.checked ? "Item available" : "Item sold out");
+      });
+    });
+
+    if($("backupBtn")){
+      $("backupBtn").addEventListener("click", downloadBackup);
+    }
+    if($("restoreInput")){
+      $("restoreInput").addEventListener("change", function(){
+        var f = this.files && this.files[0];
+        if(!f) return;
+        restoreBackup(f, function(ok){
+          if(!ok){ alert("Ye backup file sahi nahi hai."); return; }
+          toast("Backup restore ho gaya — page reload ho raha hai");
+          setTimeout(function(){ location.reload(); }, 800);
+        });
+      });
+    }
+
+    if(!mine) return;
+
+    if($("sPhoto")){
+      $("sPhoto").addEventListener("change", function(){
+        var input = this;
+        pickPhoto(input, function(url){
+          pendingShopPhoto = url;
+          var prev = $("sPhotoPrev");
+          if(prev && prev.tagName === "IMG"){ prev.src = url; }
+          else if(prev){
+            var img = document.createElement("img");
+            img.className = "photo-prev"; img.id = "sPhotoPrev"; img.src = url; img.alt = "";
+            prev.parentNode.replaceChild(img, prev);
+          }
+          toast("Photo lag gayi — ab Save dabaiye");
+        });
+      });
+    }
+    if($("sPhotoClear")){
+      $("sPhotoClear").addEventListener("click", function(){
+        pendingShopPhoto = null;
+        var prev = $("sPhotoPrev");
+        if(prev){
+          var box = document.createElement("div");
+          box.className = "photo-prev empty"; box.id = "sPhotoPrev"; box.innerHTML = "Photo<br>nahi";
+          prev.parentNode.replaceChild(box, prev);
+        }
+        toast("Photo hata di — Save dabaiye");
+      });
+    }
+    if($("iPhoto")){
+      $("iPhoto").addEventListener("change", function(){
+        var input = this;
+        pickPhoto(input, function(url){
+          pendingItemPhoto = url;
+          var prev = $("iPhotoPrev");
+          if(prev && prev.tagName === "IMG"){ prev.src = url; }
+          else if(prev){
+            var img = document.createElement("img");
+            img.className = "photo-prev"; img.id = "iPhotoPrev"; img.src = url; img.alt = "";
+            prev.parentNode.replaceChild(img, prev);
+          }
+          toast("Photo lag gayi — ab item save karein");
+        });
+      });
+    }
+    if($("iPhotoClear")){
+      $("iPhotoClear").addEventListener("click", function(){
+        pendingItemPhoto = null;
+        var prev = $("iPhotoPrev");
+        if(prev){
+          var box = document.createElement("div");
+          box.className = "photo-prev empty"; box.id = "iPhotoPrev"; box.innerHTML = "Photo<br>nahi";
+          prev.parentNode.replaceChild(box, prev);
+        }
+        toast("Photo hata di");
+      });
+    }
+
+    $("saveShopBtn").addEventListener("click", function(){
+      var nm = $("oSName").value.trim();
+      var ar = $("oSArea").value.trim();
+      var ph = $("oSPhone").value.replace(/\D/g,"");
+      var box = $("shopErr");
+      if(nm.length < 2){ box.textContent = "Shop ka naam likhein."; return; }
+      if(ar.length < 2){ box.textContent = "Location likhein."; return; }
+      if(ph.length !== 10){ box.textContent = "10 digit ka shop number daalein."; return; }
+      shop.name = nm; shop.area = ar; shop.phone = ph;
+      shop.photo = pendingShopPhoto || null;
+      save(K.shops, ownerShops);
+      renderOwner(); renderShops(); renderCart();
+      toast("Shop details save ho gaye");
+    });
+
+    $("saveItemBtn").addEventListener("click", saveItem);
+    if($("cancelItemBtn")){
+      $("cancelItemBtn").addEventListener("click", function(){ editingItem = null; renderOwner(); });
+    }
+    panel.querySelectorAll("[data-edit]").forEach(function(b){
+      b.addEventListener("click", function(){
+        editingItem = b.getAttribute("data-edit");
+        renderOwner();
+        var box = $("iName"); if(box){ box.focus(); box.scrollIntoView({block:"center"}); }
+      });
+    });
+    panel.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-del");
+        var it = itemById(shop, id);
+        if(!it) return;
+        if(!confirm('"'+it.name+'" ko menu se hatana hai?')) return;
+        shop.items = shop.items.filter(function(x){ return x.id !== id; });
+        cart = cart.filter(function(c){ return c.itemId !== id; });
+        if(editingItem === id) editingItem = null;
+        save(K.shops, ownerShops);
+        renderOwner(); renderShops(); renderCart();
+        toast("Item hata diya");
+      });
+    });
+  }
+
+  var BACKUP_KEYS = ["sp_users_v1","sp_session_v1","sp_orders_v1","sp_stock_v1","sp_shops_v1"];
+
+  function downloadBackup(){
+    var data = {};
+    BACKUP_KEYS.forEach(function(k){
+      try{ var v = localStorage.getItem(k); if(v) data[k] = v; }catch(e){}
+    });
+    var payload = JSON.stringify({app:"second-plate", version:"1.4", at:new Date().toISOString(), data:data}, null, 1);
+    var blob = new Blob([payload], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "second-plate-backup-" + new Date().toISOString().slice(0,10) + ".json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("Backup download ho gaya");
+  }
+
+  function restoreBackup(file, cb){
+    var r = new FileReader();
+    r.onload = function(ev){
+      try{
+        var j = JSON.parse(ev.target.result);
+        var d = j.data || j;
+        var wrote = false;
+        BACKUP_KEYS.forEach(function(k){
+          if(d[k] && typeof d[k] === "string"){ localStorage.setItem(k, d[k]); wrote = true; }
+        });
+        cb(wrote);
+      }catch(e){ cb(false); }
+    };
+    r.onerror = function(){ cb(false); };
+    r.readAsText(file);
+  }
+
+  function saveItem(){
+    var shop = shopById(session.shop);
+    if(!shop || !shop.custom) return;
+    var name = $("iName").value.trim();
+    var desc = $("iDesc").value.trim();
+    var mrp = parseInt($("iMrp").value, 10);
+    var price = parseInt($("iPrice").value, 10);
+    var veg = $("iVeg").checked;
+    var box = $("itemErr");
+    if(name.length < 2){ box.textContent = "Item ka naam likhein."; return; }
+    if(!mrp || mrp < 1){ box.textContent = "Asli daam (MRP) daalein."; return; }
+    if(!price || price < 1){ box.textContent = "Aapka daam daalein."; return; }
+    if(price > mrp){ box.textContent = "Aapka daam MRP se kam ya barabar hona chahiye."; return; }
+
+    if(editingItem){
+      var it = itemById(shop, editingItem);
+      if(it){ it.name = name; it.desc = desc || "1 plate"; it.mrp = mrp; it.price = price; it.veg = veg; it.photo = pendingItemPhoto || null; }
+      editingItem = null;
+      toast("Item update ho gaya");
+    } else {
+      shop.items.push({id:"it-" + Date.now().toString(36) + Math.floor(Math.random()*99),
+                       name:name, desc:desc || "1 plate", mrp:mrp, price:price, veg:veg,
+                       photo: pendingItemPhoto || null});
+      toast("Item add ho gaya");
+    }
+    save(K.shops, ownerShops);
+    renderOwner(); renderShops(); renderCart();
+  }
+
+  /* ---------------- VIEWS ---------------- */
+  function switchView(name){
+    ["shops","orders","owner"].forEach(function(v){
+      $("view-"+v).classList.toggle("hidden", v !== name);
+    });
+    document.querySelectorAll("#tabs button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-view") === name);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ---------------- events ---------------- */
+  setMode("signup");
+  setRole("customer");
+  if(!storageOk){
+    warnStorage("Is browser mein data save nahi ho raha (private mode ya preview). Account refresh par mit jayega — Chrome mein normal tab khol kar use karein.");
+  }
+
+  $("tabCustomer").addEventListener("click", function(){ setRole("customer"); });
+  $("tabOwner").addEventListener("click", function(){ setRole("owner"); });
+  $("switchMode").addEventListener("click", function(){ setMode(authMode === "signup" ? "login" : "signup"); });
+  $("authSubmit").addEventListener("click", handleAuth);
+  $("authForm").addEventListener("submit", function(e){ e.preventDefault(); handleAuth(e); });
+  ["fName","fPhone","fPass"].forEach(function(id){
+    $(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); handleAuth(e); } });
+  });
+  $("logoutBtn").addEventListener("click", logout);
+  $("cartOpen").addEventListener("click", openCart);
+  $("cartClose").addEventListener("click", closeCart);
+  $("scrim").addEventListener("click", closeCart);
+  $("checkoutClose").addEventListener("click", function(){ $("checkoutModal").classList.remove("show"); });
+  $("checkoutModal").addEventListener("click", function(e){
+    if(e.target === $("checkoutModal")) $("checkoutModal").classList.remove("show");
+  });
+  $("searchInput").addEventListener("input", renderShops);
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.addEventListener("click", function(){ switchView(b.getAttribute("data-view")); });
+  });
+
+  document.addEventListener("click", function(e){
+    var el = e.target.closest("[data-add],[data-inc],[data-dec],#checkoutBtn");
+    if(!el) return;
+    if(el.hasAttribute("data-add")) addToCart(el.getAttribute("data-add"));
+    else if(el.hasAttribute("data-inc")) changeQty(el.getAttribute("data-inc"), 1);
+    else if(el.hasAttribute("data-dec")) changeQty(el.getAttribute("data-dec"), -1);
+    else if(el.id === "checkoutBtn") openCheckout();
+  });
+
+  if(session) enterApp();
+})();
+</script>
+</body>
+</html>
